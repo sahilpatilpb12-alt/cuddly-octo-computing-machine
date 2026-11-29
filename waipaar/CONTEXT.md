@@ -10,7 +10,7 @@ Last updated: 2026-11-29 (decisions dated 2026-11-28)
 | This file | Summary of the locked decisions plus rules for agents. |
 | [90-day strategy](https://claude.ai/artifact/CX3f43XUQSg8ZhQS1u8f9Y) | Earlier strategy. Superseded wherever it conflicts with the spec: the model is now free, all categories, all of Canada. |
 
-If this file and the spec disagree, do not guess. Flag it to Sahil. Known conflicts are listed under [Open questions](#open-questions).
+If this file and the spec disagree, do not guess. Flag it to Sahil. Conflicts found so far were settled on 2026-11-29; see [Decisions](#decisions-2026-11-29).
 
 ## What Waipaar is
 
@@ -120,10 +120,13 @@ These come from the spec. They are enforced in Postgres with Row Level Security 
 | --- | --- | --- |
 | Screens | Claude Design | First step |
 | App build | Lovable + Supabase (Postgres, Auth, Storage, Realtime) | v1 |
+| Database, RLS, lifecycle rules | Claude Code, in `supabase/` in this repo | Written and tested (120 checks + race test). See `supabase/README.md`. |
 | Code hosting | GitHub, connected from day 1 | The Lovable app repo is separate from this one. Add its link here when it exists. |
 | Order and payment features | Claude Code | Stage 2 |
 
-This repository (`cuddly-octo-computing-machine`) is Sahil's general workspace. It holds context and planning files, not the Lovable app code.
+This repository (`cuddly-octo-computing-machine`) is Sahil's general workspace. It holds context, planning files and the Supabase database layer, not the Lovable app code.
+
+**Database ownership rule:** the schema, RLS policies, triggers and RPCs in `supabase/migrations` are the source of truth. Lovable connects to the same Supabase project (not Lovable Cloud) and builds UI on top. It must not generate migrations that change them. Every schema change goes through a new migration here, and the tests must pass first.
 
 ## Build phases (from the spec)
 
@@ -132,13 +135,15 @@ This repository (`cuddly-octo-computing-machine`) is Sahil's general workspace. 
 3. **v1.1 (weeks 4–6):** SMS and push, reviews, public directory and profiles, live requests board, SEO pages, at-risk "Find sellers" nudge, price data page, reports, team members.
 4. **Stage 2 (from about April 2027):** managed orders, Stripe invoices and deposits, seller payouts, paid seller tiers, French.
 
-## Open questions
+## Decisions (2026-11-29)
 
-Conflicts and gaps found between the brief and the spec. Each needs a decision from Sahil.
+Sahil approved the proposed defaults. They are built into the database.
 
-1. **"In review" or "Pending review"?** The brief and the status chips say In review. The spec's post wizard says Pending review. Proposed: `in_review` everywhere.
-2. **Rejected is missing from the spec's status chips.** The brief lists it as an exit and admins can reject requests. Proposed: keep `rejected`.
-3. **Full: Live or Deciding?** The spec calls Full "a label on Live" and also says it "moves it straight to Deciding." Proposed: the 5th quote moves the request to `deciding` and the UI shows a Full chip.
-4. **Does a withdrawn quote free a spot?** Sellers can withdraw until award. Proposed: while `live`, the cap counts only non-withdrawn quotes; once `deciding`, a withdrawal does not reopen the request.
-5. **What ends Deciding if the buyer never awards?** No rule yet. Proposed: `expired` after 14 days in `deciding`, with reminders on day 3 and day 10.
-6. **Final price capture.** The day-7 check asks for it, but free users skip surveys. Proposed: moving a request to `completed` requires a final price, prefilled with the awarded quote total so it is one tap to confirm.
+1. **Status name:** `in_review` everywhere. "Pending review" is not used.
+2. **Rejected:** a real status. A buyer can edit a rejected request and resubmit it.
+3. **Full:** the 5th quote moves the request to `deciding`. "Full" is a UI label for `quote_count = 5`.
+4. **Withdrawn quotes:** a withdrawal frees the spot only while the request is `live`.
+5. **No award:** `deciding` for 14 days becomes `expired`. Buyers get reminders on day 3 and day 10.
+6. **Final price:** required to mark a deal `completed`, prefilled with the awarded quote total. If both sides report a price, the buyer's figure is used.
+
+Smaller rules added during the build are listed in `supabase/README.md`. They include: a buyer may award early, one quote per seller per request, and new sellers can send 10 quotes a day.
