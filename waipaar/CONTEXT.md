@@ -118,15 +118,16 @@ These come from the spec. They are enforced in Postgres with Row Level Security 
 
 | Layer | Tool | Status |
 | --- | --- | --- |
-| Screens | Claude Design | First step |
-| App build | Lovable + Supabase (Postgres, Auth, Storage, Realtime) | v1 |
-| Database, RLS, lifecycle rules | Claude Code, in `supabase/` in this repo | Written and tested (120 checks + race test). See `supabase/README.md`. |
+| Screens | Lovable (design system built in step 1) | Claude Design step skipped on 2026-11-29 to move faster |
+| App build | Lovable project [Waipaar](https://lovable.dev/projects/3e18c0e9-dfd6-4fa1-a693-cfaa5486f419) | In progress. Preview: https://id-preview--3e18c0e9-dfd6-4fa1-a693-cfaa5486f419.lovable.app |
+| Database | Supabase project `waipaar` (ref `nhzkcwpltvtbrxxizzum`), region ca-central-1 (Canada), Sahil's own org | Live since 2026-11-29. All 6 migrations applied; 120/120 checks pass on the live project. |
+| Database, RLS, lifecycle rules | Claude Code, in `supabase/` in this repo | Source of truth for the schema. See `supabase/README.md`. |
 | Code hosting | GitHub, connected from day 1 | The Lovable app repo is separate from this one. Add its link here when it exists. |
 | Order and payment features | Claude Code | Stage 2 |
 
 This repository (`cuddly-octo-computing-machine`) is Sahil's general workspace. It holds context, planning files and the Supabase database layer, not the Lovable app code.
 
-**Database ownership rule:** the schema, RLS policies, triggers and RPCs in `supabase/migrations` are the source of truth. Lovable connects to the same Supabase project (not Lovable Cloud) and builds UI on top. It must not generate migrations that change them. Every schema change goes through a new migration here, and the tests must pass first.
+**Database ownership rule:** the schema, RLS policies, triggers and RPCs in `supabase/migrations` are the source of truth. The Lovable app talks to the Supabase project through its public URL and publishable key only. It is deliberately not linked through Lovable's Supabase integration, so Lovable cannot change the schema. It must not generate migrations that change them. Every schema change goes through a new migration here, and the tests must pass first.
 
 ## Build phases (from the spec)
 

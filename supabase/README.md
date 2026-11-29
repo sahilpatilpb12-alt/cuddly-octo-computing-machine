@@ -16,7 +16,14 @@ The database layer for Waipaar v1: schema, Row Level Security, the 5-quote cap, 
 | `tests/concurrency_test.sh` | Two sellers race for the last spot; exactly one wins (local only) |
 | `tests/run_local.sh` | Applies everything to a local Postgres and runs the tests |
 
-## Deploy
+## Live project
+
+- Supabase project `waipaar`, ref `nhzkcwpltvtbrxxizzum`, region ca-central-1, API `https://nhzkcwpltvtbrxxizzum.supabase.co`.
+- All 6 migrations applied on 2026-11-29. The full test file ran against it: 120/120 checks passed, rolled back, nothing kept.
+- Supabase Security Advisor: no findings except the intended "security definer function callable" warnings for the 22 RPCs listed below.
+- The app uses the publishable key (safe in the browser). The service-role key is never used by the app.
+
+## Deploy (for a new project)
 
 1. Apply the migrations in filename order to the Waipaar Supabase project, using the Supabase MCP, `supabase db push`, or the SQL editor.
 2. Paste `tests/security_and_lifecycle_test.sql` into the SQL editor and run it. It must end with `checks_passed = 120`. It rolls back, so it leaves nothing behind.
